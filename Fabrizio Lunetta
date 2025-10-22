@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fabrizio Lunetta | Interactive Resume</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is designed as an interactive portfolio, moving beyond a static resume. The structure prioritizes immediate impact with a 'Key Metrics Dashboard' at the top, followed by the core 'Interactive Career Timeline'. This timeline allows users to explore a detailed career history on-demand by clicking on specific roles, which populates a details panel. This is more engaging and user-friendly than a long, scrollable text document, allowing recruiters to quickly access the most relevant information. The structure flows from high-level impact to detailed experience, then skills, and finally supporting information (education/projects). -->
+    <!-- Visualization & Content Choices: 1. Key Metrics (Revenue Growth, etc.) -> Goal: Inform/Impress -> Viz: Large number stat cards & a bar chart -> Interaction: Hover for context on cards, tooltips on chart -> Justification: Highlights most significant achievements immediately. -> Library: HTML/Tailwind for cards, Chart.js/Canvas for the chart. 2. Career History -> Goal: Organize/Show Change -> Viz: Vertical clickable timeline -> Interaction: Click a company to update a central details panel with roles, responsibilities, and achievements for that period -> Justification: Transforms a static list into an engaging, explorable journey of career progression. -> Library: HTML/Tailwind/Vanilla JS. 3. Skills -> Goal: Inform -> Viz: Styled tags/pills -> Interaction: Simple hover effects -> Justification: More scannable and visually appealing than a list. -> Library: HTML/Tailwind. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc; /* slate-50 */
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -30px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #e2e8f0; /* slate-200 */
+            border: 4px solid #f8fafc; /* slate-50 */
+        }
+        .timeline-item.active::before {
+            background-color: #0ea5e9; /* sky-500 */
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-700">
+
+    <div class="container mx-auto p-4 sm:p-6 md:p-8 max-w-6xl">
+
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-slate-800">Fabrizio Lunetta</h1>
+            <p class="text-xl md:text-2xl text-sky-600 mt-2">Manager, Growth and Partnerships</p>
+            <p class="max-w-3xl mx-auto mt-4 text-slate-600">
+                Results-driven Alliances Manager with a proven track record of driving partner success and exceeding revenue targets through strategic partnership development and expert sales cycle management.
+            </p>
+            <div class="mt-6 flex justify-center items-center space-x-6 text-sm">
+                <a href="mailto:Lunetta.Fabrizio@gmail.com" class="hover:text-sky-600 transition-colors">Lunetta.Fabrizio@gmail.com</a>
+                <span class="text-slate-300">|</span>
+                <a href="https://linkedin.com/in/fabriziolunetta" target="_blank" class="hover:text-sky-600 transition-colors">linkedin.com/in/fabriziolunetta</a>
+                <span class="text-slate-300">|</span>
+                <span>Montreal, QC, Canada</span>
+            </div>
+        </header>
+
+        <section id="key-metrics" class="mb-16">
+            <h2 class="text-3xl font-bold text-center text-slate-800 mb-8">Career Highlights & Impact</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <p class="text-4xl font-bold text-sky-600">200%</p>
+                    <p class="mt-2 text-slate-600">Revenue Growth</p>
+                    <p class="text-xs text-slate-400">(Google, 12 months)</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <p class="text-4xl font-bold text-sky-600">320%</p>
+                    <p class="mt-2 text-slate-600">Pipeline Expansion</p>
+                     <p class="text-xs text-slate-400">(Google)</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <p class="text-4xl font-bold text-sky-600">3x</p>
+                    <p class="mt-2 text-slate-600">Cloud Consumption</p>
+                    <p class="text-xs text-slate-400">(Microsoft, FY19)</p>
+                </div>
+                 <div class="bg-white p-6 rounded-lg shadow-md text-center">
+                    <p class="text-4xl font-bold text-sky-600">25+</p>
+                    <p class="mt-2 text-slate-600">New Clients Acquired</p>
+                     <p class="text-xs text-slate-400">(Converge, 1 Year)</p>
+                </div>
+            </div>
+        </section>
+
+
+        <section id="experience" class="mb-16">
+            <h2 class="text-3xl font-bold text-center text-slate-800 mb-2">Interactive Career Timeline</h2>
+             <p class="text-center text-slate-500 mb-12">Click on a company to view details about the role and key achievements.</p>
+            <div class="md:grid md:grid-cols-3 md:gap-12">
+                <div class="md:col-span-1">
+                    <div id="timeline-nav" class="relative border-l-2 border-slate-200 ml-5">
+                    </div>
+                </div>
+                <div class="md:col-span-2 mt-8 md:mt-0">
+                    <div id="experience-details" class="bg-white p-8 rounded-lg shadow-lg min-h-[300px]">
+                        <h3 id="exp-company" class="text-2xl font-bold text-slate-800"></h3>
+                        <p id="exp-title" class="text-lg text-sky-600 font-medium mb-1"></p>
+                        <p id="exp-period" class="text-sm text-slate-400 mb-4"></p>
+                        <p id="exp-description" class="text-slate-600 mb-4"></p>
+                        <ul id="exp-achievements" class="list-disc pl-5 space-y-2 text-slate-600">
+                        </ul>
+                        <div id="exp-chart-container" class="chart-container mt-6">
+                            <canvas id="exp-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="mb-16">
+            <h2 class="text-3xl font-bold text-center text-slate-800 mb-8">Core Competencies</h2>
+            <div class="flex flex-wrap justify-center gap-3 max-w-4xl mx-auto">
+                <span class="bg-sky-100 text-sky-800 text-sm font-medium px-4 py-2 rounded-full">Account Management</span>
+                <span class="bg-sky-100 text-sky-800 text-sm font-medium px-4 py-2 rounded-full">Sales & Revenue Generation</span>
+                <span class="bg-sky-100 text-sky-800 text-sm font-medium px-4 py-2 rounded-full">Client Service</span>
+                <span class="bg-sky-100 text-sky-800 text-sm font-medium px-4 py-2 rounded-full">Partnership Strategy</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Data Analysis and Reporting</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Process Improvement</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Leadership</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Problem Solving</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Technology Solutions</span>
+                <span class="bg-slate-100 text-slate-800 text-sm font-medium px-4 py-2 rounded-full">Negotiation</span>
+                 <span class="bg-green-100 text-green-800 text-sm font-medium px-4 py-2 rounded-full">Bilingual French & English</span>
+            </div>
+        </section>
+
+         <footer class="text-center pt-8 border-t border-slate-200">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md text-left">
+                    <h3 class="text-xl font-bold text-slate-800 mb-2">Education</h3>
+                    <p class="font-semibold text-slate-700">Master's Degree in Science and Engineering</p>
+                    <p class="text-slate-500">Haute Ecole Paul Henri Spaak, Brussels, Belgium</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-md text-left">
+                     <h3 class="text-xl font-bold text-slate-800 mb-2">Community Involvement</h3>
+                    <p class="font-semibold text-slate-700">Google Toogler Team (Volunteer)</p>
+                    <p class="text-slate-500">Educating and engaging school-aged students in STEM, with a focus on underrepresented groups.</p>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const experienceData = [
+                {
+                    company: 'Google',
+                    title: 'North America ISV Strategic Alliances, Growth and Partnership',
+                    period: 'March 2021 - Present',
+                    description: 'Focused on building and managing relationships with Independent Software Vendors (ISVs) to align their offerings with Google Cloud\'s strategic goals, driving customer satisfaction and market share.',
+                    achievements: [
+                        'Drove significant revenue growth (200% in 12 months) and pipeline expansion (320%) through focused partner programs.',
+                        'Leads identification, creation, negotiation, and implementation of business development agreements.',
+                        'Develops partnership roadmaps, establishes goals, and provides account leadership.',
+                        'Fosters inclusion and belonging, collaborating effectively and sharing information.'
+                    ],
+                    chartData: {
+                        labels: ['Revenue Growth', 'Pipeline Expansion'],
+                        data: [200, 320],
+                        label: '% Growth in 12 Months'
+                    }
+                },
+                {
+                    company: 'Rackspace',
+                    title: 'AWS Cloud Account Executive, Eastern Canada',
+                    period: 'November 2019 - March 2021',
+                    description: 'Built and promoted great technology solutions for an AWS Premier Partner, collaborating with engineers and AWS teams to maximize business outcomes.',
+                    achievements: [
+                        'Solved complex business problems for customers on a daily basis.',
+                        'Maintained close alignment with AWS Sales Executives and Partner Managers to identify opportunities.',
+                        'Developed the Onica Brand in Quebec and established a brand-new pipeline with the AWS team.'
+                    ]
+                },
+                {
+                    company: 'Microsoft',
+                    title: 'Azure Cloud Solution Partner Sales Professional',
+                    period: 'May 2016 - November 2019',
+                    description: 'Collaborated with technical, partner, and consulting resources to advance the sales process and exceed quarterly Data & AI revenue targets.',
+                    achievements: [
+                        'Tripled Cloud Consumption in FY19 in major accounts.',
+                        'Built and maintained relationships with customers, acting as a trusted advisor at the CXO level.',
+                        'Helped customers evaluate the Azure cloud platform and removed roadblocks to deployment.'
+                    ]
+                },
+                {
+                    company: 'CA Technologies',
+                    title: 'Account Director',
+                    period: 'June 2014 - May 2016',
+                    description: 'Worked with companies worldwide to change the way we live, transact and communicate, from planning and development to management and security.',
+                    achievements: [
+                        'Developed and drove effective sales strategies from opportunity identification through to closure.',
+                        'Educated customers on increasing efficiency, producing higher quality services, and delivering faster time-to-market.',
+                        'Regained lost customers for new projects and secured customer references.'
+                    ]
+                },
+                {
+                    company: 'Converge',
+                    title: 'Account Manager',
+                    period: 'June 2011 - June 2014',
+                    description: 'Specialized in the integration of IT solutions, building a reputation for excellence in data center solutions and critical business applications.',
+                    achievements: [
+                        'Managed a $6 million contract with the City of Montreal for a 3-year period.',
+                        'Acquired 25 new clients in 2012-2013.',
+                        'Achieved project wins over $800k.'
+                    ]
+                },
+                {
+                    company: 'Symantec',
+                    title: 'Sales Specialist',
+                    period: 'December 2004 - June 2011',
+                    description: 'Helped organizations in Brussels, Belgium, secure and manage their information-driven world with software and services to protect against risks.',
+                    achievements: [
+                        'Increased market share with partners by 35%.',
+                        'Launched a new product line in Belgium.',
+                        'Advised clients and provided high-level strategy through the Symantec portfolio.'
+                    ]
+                }
+            ];
+
+            const timelineNav = document.getElementById('timeline-nav');
+            const expCompany = document.getElementById('exp-company');
+            const expTitle = document.getElementById('exp-title');
+            const expPeriod = document.getElementById('exp-period');
+            const expDescription = document.getElementById('exp-description');
+            const expAchievements = document.getElementById('exp-achievements');
+            const expChartContainer = document.getElementById('exp-chart-container');
+            const chartCanvas = document.getElementById('exp-chart');
+            let currentChart = null;
+
+            function updateExperienceDetails(index) {
+                const experience = experienceData[index];
+                
+                expCompany.textContent = experience.company;
+                expTitle.textContent = experience.title;
+                expPeriod.textContent = experience.period;
+                expDescription.textContent = experience.description;
+
+                expAchievements.innerHTML = '';
+                experience.achievements.forEach(ach => {
+                    const li = document.createElement('li');
+                    li.textContent = ach;
+                    expAchievements.appendChild(li);
+                });
+                
+                document.querySelectorAll('.timeline-item').forEach((item, i) => {
+                    item.classList.toggle('active', i === index);
+                    item.querySelector('h4').classList.toggle('text-sky-600', i === index);
+                    item.querySelector('h4').classList.toggle('text-slate-800', i !== index);
+                });
+
+                if (currentChart) {
+                    currentChart.destroy();
+                }
+
+                if (experience.chartData) {
+                    expChartContainer.style.display = 'block';
+                    const ctx = chartCanvas.getContext('2d');
+                    currentChart = new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: experience.chartData.labels,
+                            datasets: [{
+                                label: experience.chartData.label,
+                                data: experience.chartData.data,
+                                backgroundColor: ['rgba(56, 189, 248, 0.6)','rgba(14, 165, 233, 0.6)'],
+                                borderColor: ['rgb(56, 189, 248)','rgb(14, 165, 233)'],
+                                borderWidth: 1
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    ticks: {
+                                        callback: function(value) {
+                                            return value + '%';
+                                        }
+                                    }
+                                }
+                            },
+                            plugins: {
+                                legend: {
+                                    display: false
+                                },
+                                title: {
+                                    display: true,
+                                    text: 'Key Growth Metrics at ' + experience.company
+                                }
+                            }
+                        }
+                    });
+                } else {
+                    expChartContainer.style.display = 'none';
+                }
+            }
+
+            experienceData.forEach((exp, index) => {
+                const item = document.createElement('div');
+                item.className = 'timeline-item relative pl-8 pb-8 cursor-pointer';
+                item.innerHTML = `<h4 class="font-bold text-lg text-slate-800 transition-colors">${exp.company}</h4><p class="text-sm text-slate-500">${exp.period}</p>`;
+                item.addEventListener('click', () => updateExperienceDetails(index));
+                timelineNav.appendChild(item);
+            });
+            
+            updateExperienceDetails(0);
+        });
+    </script>
+</body>
+</html>
